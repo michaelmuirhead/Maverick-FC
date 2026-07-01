@@ -1,0 +1,41 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-maverick-dark text-gray-100 antialiased;
+}
+
+.card {
+  @apply bg-maverick-card border border-maverick-line rounded-xl;
+}
+
+.btn {
+  @apply inline-flex items-center justify-center rounded-lg px-4 py-2.5 font-semibold
+    transition-colors min-h-[44px] text-sm;
+}
+
+.btn-primary {
+  @apply btn bg-maverick-gold text-black hover:bg-yellow-400;
+}
+
+.btn-secondary {
+  @apply btn bg-maverick-line text-gray-100 hover:bg-gray-600;
+}
+
+.input {
+  @apply bg-maverick-dark border border-maverick-line rounded-lg px-3 py-2.5
+    text-gray-100 min-h-[44px] w-full;
+}
+
+.th {
+  @apply text-left text-xs uppercase tracking-wider text-gray-400 font-medium px-3 py-2;
+}
+
+.td {
+  @apply px-3 py-2.5 text-sm;
+}

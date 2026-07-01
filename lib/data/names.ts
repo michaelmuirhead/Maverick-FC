@@ -1,0 +1,62 @@
+// Name pools for AI-approximated player generation (GDD Section 6.5,
+// SEED_PLAN.md step 2). Weighted toward British/Irish names with a spread of
+// international names, appropriate for tiers 4-5 of the English pyramid.
+
+export const FIRST_NAMES = [
+  "Jack", "Harry", "George", "Charlie", "Oliver", "Tom", "James", "Will",
+  "Josh", "Sam", "Ben", "Dan", "Luke", "Callum", "Connor", "Kieran",
+  "Liam", "Ryan", "Jordan", "Aaron", "Nathan", "Lewis", "Owen", "Jake",
+  "Matty", "Joe", "Adam", "Alfie", "Archie", "Freddie", "Louie", "Theo",
+  "Mason", "Logan", "Kai", "Tyler", "Brandon", "Bradley", "Scott", "Craig",
+  "Stuart", "Gavin", "Paul", "Mark", "Neil", "Andy", "Dave", "Steve",
+  "Michael", "Chris", "Rob", "Pete", "Tony", "Kevin", "Gary", "Shaun",
+  "Dean", "Lee", "Wayne", "Carl", "Jamie", "Ross", "Fraser", "Ewan",
+  "Rhys", "Dylan", "Gareth", "Ieuan", "Cian", "Sean", "Patrick", "Declan",
+  "Niall", "Eoin", "Darragh", "Cormac", "Femi", "Kola", "Tariq", "Amari",
+  "Jayden", "Marcus", "Andre", "Devante", "Kyle", "Reece", "Trey", "Zane",
+  "Mateusz", "Piotr", "Tomas", "Lukas", "Milan", "Stefan", "Andrei", "Luca",
+  "Diego", "Rafael", "Joao", "Pedro", "Yannick", "Amadou", "Sekou", "Idris",
+  "Ethan", "Noah", "Finley", "Harvey", "Riley", "Bobby", "Frankie", "Ronnie",
+] as const;
+
+export const LAST_NAMES = [
+  "Smith", "Jones", "Taylor", "Brown", "Williams", "Wilson", "Johnson",
+  "Davies", "Robinson", "Wright", "Thompson", "Evans", "Walker", "White",
+  "Roberts", "Green", "Hall", "Wood", "Jackson", "Clarke", "Turner",
+  "Hill", "Moore", "Cooper", "Ward", "Morris", "King", "Watson", "Baker",
+  "Harris", "Morgan", "Lee", "Allen", "Bell", "Cook", "Carter", "Gray",
+  "Richardson", "Bailey", "Murphy", "Kelly", "Byrne", "Ryan", "O'Brien",
+  "O'Connor", "O'Sullivan", "Walsh", "McCarthy", "Gallagher", "Doyle",
+  "Kennedy", "Lynch", "Murray", "Quinn", "Moran", "Duffy", "Kavanagh",
+  "Hughes", "Price", "Rees", "Owen", "Lloyd", "Griffiths", "Bevan",
+  "Pritchard", "Llewellyn", "Stewart", "Campbell", "MacDonald", "Fraser",
+  "Ferguson", "Hamilton", "Boyd", "Craig", "Douglas", "Sinclair",
+  "Adebayo", "Okafor", "Mensah", "Boateng", "Toure", "Diallo", "Keita",
+  "Camara", "Sissoko", "Ndiaye", "Kamara", "Conteh", "Osei", "Asante",
+  "Kowalski", "Nowak", "Wisniewski", "Zielinski", "Novak", "Horvat",
+  "Petrov", "Ivanov", "Popescu", "Silva", "Santos", "Ferreira", "Costa",
+  "Oliveira", "Fernandez", "Garcia", "Martinez", "Lopez", "Rossi", "Ricci",
+  "Marino", "Dubois", "Laurent", "Moreau", "Lambert", "Van Dijk",
+  "De Vries", "Janssen", "Mbemba", "Kalu", "Eze", "Aluko", "Iheanacho",
+  "Whitfield", "Ashworth", "Padgett", "Cresswell", "Ollerton", "Braithwaite",
+  "Fairclough", "Nuttall", "Higginbotham", "Sutcliffe", "Ramsbottom",
+  "Openshaw", "Garside", "Postlethwaite", "Micklewright", "Arrowsmith",
+] as const;
+
+export const NATIONALITIES_WEIGHTED: [string, number][] = [
+  ["England", 62],
+  ["Scotland", 6],
+  ["Wales", 6],
+  ["Northern Ireland", 4],
+  ["Republic of Ireland", 8],
+  ["Nigeria", 2],
+  ["Ghana", 2],
+  ["Jamaica", 2],
+  ["France", 2],
+  ["Portugal", 1],
+  ["Spain", 1],
+  ["Poland", 1],
+  ["Netherlands", 1],
+  ["Senegal", 1],
+  ["Australia", 1],
+];

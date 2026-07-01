@@ -1,0 +1,304 @@
+// Maverick FC — Prisma Schema
+// Based on the drafted schema.prisma, with documented iterations needed to
+// make the milestone-1/2 core loop actually run:
+//
+//   1. Career.userClubId is now optional — Career, Tier, and Club creation is
+//      circular otherwise (Tier needs Career, Club needs Tier, Career needs
+//      the user's Club). The new-career transaction sets it after clubs exist.
+//   2. Tactics/training state added to Career (formation, mentality,
+//      instructions, lineup, trainingFocus) — the draft had no home for the
+//      Section 6.3 tactics screen state.
+//   3. Career.currentWeek + Fixture.week/round drive the weekly advance loop.
+//      Midweek congestion (Section 6.8) = two rounds sharing one week.
+//   4. Player.goalkeeping included per TUNING_VALUES.md Section 1.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Auth (minimal single-user)
+// ---------------------------------------------------------------------------
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+
+  careers Career[]
+}
+
+// ---------------------------------------------------------------------------
+// Career (save root)
+// ---------------------------------------------------------------------------
+
+model Career {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id])
+
+  name          String   @default("Maverick FC")
+  currentDate   DateTime
+  currentWeek   Int      @default(0) // 0 = pre-season squad build
+  seasonNumber  Int      @default(1)
+  jobSecurityOn Boolean  @default(false)
+
+  userClubId String? @unique
+  userClub   Club?   @relation("UserClub", fields: [userClubId], references: [id])
+
+  boardConfidence Int?
+
+  // Tactics & training state (Section 6.3, 6.7)
+  formation     String @default("4-4-2")
+  mentality     String @default("Balanced") // Defensive | Balanced | Attacking
+  instructions  Json?  // { tempo, pressing, width }
+  lineup        Json?  // [{ slot, pos, playerId }] — 11 entries
+  trainingFocus String @default("Fitness") // Fitness | Attacking | Defending | SetPieces
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tiers        Tier[]
+  finances     FinanceEntry[]
+  inboxEntries InboxEntry[]
+}
+
+// ---------------------------------------------------------------------------
+// Tier / Division (Section 6.8)
+// ---------------------------------------------------------------------------
+
+model Tier {
+  id       String @id @default(cuid())
+  careerId String
+  career   Career @relation(fields: [careerId], references: [id])
+
+  name  String
+  level Int // 1 = Premier League ... 5 = National League
+
+  autoPromotionSpots Int @default(0)
+  playoffSpots       Int @default(0)
+  relegationSpots    Int @default(0)
+
+  clubs    Club[]
+  fixtures Fixture[]
+
+  @@unique([careerId, level])
+}
+
+// ---------------------------------------------------------------------------
+// Club (Section 6.1)
+// ---------------------------------------------------------------------------
+
+model Club {
+  id     String @id @default(cuid())
+  tierId String
+  tier   Tier   @relation(fields: [tierId], references: [id])
+
+  name          String
+  city          String?
+  isRealClub    Boolean @default(true)
+  crestAssetKey String?
+  kitHomeColors Json?
+  kitAwayColors Json?
+
+  stadiumName String?
+  stadiumCap  Int     @default(2000)
+
+  reputation     Int @default(1)
+  transferBudget Int @default(0)
+  wageBudget     Int @default(0)
+
+  medicalStaffTier String?
+  coachStaffTier   String?
+
+  createdAt DateTime @default(now())
+
+  players                Player[]
+  userOfCareer           Career?         @relation("UserClub")
+  homeFixtures           Fixture[]       @relation("HomeClub")
+  awayFixtures           Fixture[]       @relation("AwayClub")
+  finances               FinanceEntry[]
+  transferOffersMade     TransferOffer[] @relation("BuyingClub")
+  transferOffersReceived TransferOffer[] @relation("SellingClub")
+}
+
+// ---------------------------------------------------------------------------
+// Player (Sections 6.2, 6.5, 6.6)
+// ---------------------------------------------------------------------------
+
+model Player {
+  id     String  @id @default(cuid())
+  clubId String? // null = free agent
+  club   Club?   @relation(fields: [clubId], references: [id])
+
+  name              String
+  position          String
+  secondaryPosition String?
+  dateOfBirth       DateTime
+  nationality       String?
+
+  isRealPlayer Boolean @default(true)
+
+  passing     Int
+  shooting    Int
+  tackling    Int
+  dribbling   Int
+  heading     Int
+  pace        Int
+  stamina     Int
+  strength    Int
+  decisions   Int
+  composure   Int
+  workRate    Int
+  goalkeeping Int @default(1)
+  potential   Int
+
+  morale     Int   @default(50)
+  fitness    Int   @default(100)
+  form       Float @default(0)
+  durability Int   @default(10)
+
+  contractWage      Int?
+  contractExpiry    DateTime?
+  contractHappiness Int       @default(50)
+  transferRequested Boolean   @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  injuries             InjuryRecord[]
+  transferOffers       TransferOffer[]
+  contractNegotiations ContractNegotiation[]
+
+  @@index([clubId])
+}
+
+// ---------------------------------------------------------------------------
+// Injuries (Section 6.11) — table exists now; population starts milestone 5
+// ---------------------------------------------------------------------------
+
+model InjuryRecord {
+  id       String @id @default(cuid())
+  playerId String
+  player   Player @relation(fields: [playerId], references: [id])
+
+  type              String
+  occurredAt        DateTime
+  expectedReturn    DateTime
+  actualReturn      DateTime?
+  reinjuryRiskUntil DateTime?
+
+  createdAt DateTime @default(now())
+}
+
+// ---------------------------------------------------------------------------
+// Fixtures & Matches (Sections 6.4, 6.8)
+// ---------------------------------------------------------------------------
+
+model Fixture {
+  id     String @id @default(cuid())
+  tierId String
+  tier   Tier   @relation(fields: [tierId], references: [id])
+
+  homeClubId String
+  homeClub   Club   @relation("HomeClub", fields: [homeClubId], references: [id])
+  awayClubId String
+  awayClub   Club   @relation("AwayClub", fields: [awayClubId], references: [id])
+
+  round         Int // 1..46 double round-robin round number
+  week          Int // in-season week the round lands in (congested weeks share)
+  scheduledDate DateTime
+  isMidweek     Boolean  @default(false)
+  played        Boolean  @default(false)
+
+  homeScore Int?
+  awayScore Int?
+
+  eventLog Json? // [{ minute, type, side, playerName, text }] + ratings
+
+  liveState Json?
+  isLive    Boolean @default(false)
+
+  createdAt DateTime @default(now())
+
+  @@index([tierId, week])
+}
+
+// ---------------------------------------------------------------------------
+// Transfers & Contracts (Section 6.6) — tables exist now; flows are milestone 4
+// ---------------------------------------------------------------------------
+
+model TransferOffer {
+  id       String @id @default(cuid())
+  playerId String
+  player   Player @relation(fields: [playerId], references: [id])
+
+  buyingClubId  String
+  buyingClub    Club    @relation("BuyingClub", fields: [buyingClubId], references: [id])
+  sellingClubId String?
+  sellingClub   Club?   @relation("SellingClub", fields: [sellingClubId], references: [id])
+
+  offerAmount   Int
+  status        String @default("pending")
+  counterAmount Int?
+
+  createdAt  DateTime  @default(now())
+  resolvedAt DateTime?
+}
+
+model ContractNegotiation {
+  id       String @id @default(cuid())
+  playerId String
+  player   Player @relation(fields: [playerId], references: [id])
+
+  proposedWage   Int
+  proposedLength Int
+  status         String @default("pending")
+
+  createdAt  DateTime  @default(now())
+  resolvedAt DateTime?
+}
+
+// ---------------------------------------------------------------------------
+// Finances (Section 6.9)
+// ---------------------------------------------------------------------------
+
+model FinanceEntry {
+  id       String @id @default(cuid())
+  careerId String
+  career   Career @relation(fields: [careerId], references: [id])
+  clubId   String
+  club     Club   @relation(fields: [clubId], references: [id])
+
+  type   String
+  amount Int
+  weekOf DateTime
+
+  createdAt DateTime @default(now())
+}
+
+// ---------------------------------------------------------------------------
+// Inbox / News Feed (Section 6.14)
+// ---------------------------------------------------------------------------
+
+model InboxEntry {
+  id       String @id @default(cuid())
+  careerId String
+  career   Career @relation(fields: [careerId], references: [id])
+
+  type        String
+  title       String
+  body        String?
+  linkTo      String?
+  needsAction Boolean @default(false)
+  read        Boolean @default(false)
+
+  createdAt DateTime @default(now())
+
+  @@index([careerId, createdAt])
+}

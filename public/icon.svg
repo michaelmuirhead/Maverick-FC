@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <rect width="100" height="100" rx="18" fill="#101418"/>
+  <path d="M50 12 L82 26 L82 55 Q82 78 50 90 Q18 78 18 55 L18 26 Z" fill="#e0b24b"/>
+  <path d="M50 20 L74 31 L74 54 Q74 71 50 81 Q26 71 26 54 L26 31 Z" fill="#101418"/>
+  <text x="50" y="62" font-family="Arial Black, sans-serif" font-size="30" font-weight="900" fill="#e0b24b" text-anchor="middle">M</text>
+</svg>
